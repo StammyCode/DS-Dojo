@@ -21,6 +21,7 @@
     </div>
     <nav class="tabs" id="tabs">
       <button class="tab active" data-view="practice">Practice</button>
+      <button class="tab" data-view="basics">📚 Basics</button>
       <button class="tab" data-view="trees">🌳 Trees</button>
       <button class="tab" data-view="freezone">🛠️ Free Zone</button>
       <button class="tab" data-view="theory">Theory</button>
@@ -100,6 +101,15 @@
           <div class="solutionbox" id="solutionBox" hidden></div>
         </article>
       </div>
+    </section>
+
+    <!-- ===================== BASICS (foundations) ===================== -->
+    <section class="view" id="view-basics">
+      <div class="basics-head">
+        <h2>📚 Foundations — learn these first</h2>
+        <p class="muted">The programming basics you need before the exercises make sense. Each topic is tagged with the data structure it helps you build (e.g. <i>Arrays → Heap</i>, <i>typedef → AVL</i>). Pick your language, expand a topic to read it, and hit <b>✓ Got it</b> when it clicks. The <b>🎯 focus</b> highlight points at the foundations for your weakest area.</p>
+      </div>
+      <div id="basicsWrap"></div>
     </section>
 
     <!-- ===================== TREES (minigames) ===================== -->
@@ -245,6 +255,7 @@
   <script src="js/theory.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/judge.js"></script>
+  <script src="js/basics.js"></script>
   <script src="js/trees.js"></script>
   <script src="js/freezone.js"></script>
   <script src="js/app.js"></script>

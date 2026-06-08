@@ -351,6 +351,59 @@ textarea#editor { width: 100%; min-height: 360px; background: #0d1117; color: va
 .fz-output { background: #0d1117; border: 1px solid var(--border-soft); border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap; min-height: 40px; color: #cdd6e0; }
 .fz-output.err { color: #ff9b95; border-color: #3a1d1d; }
 
+/* ---------- basics / foundations ---------- */
+.basics-head { margin-bottom: 12px; }
+.basics-head h2 { margin: 0 0 4px; }
+.basics-focus {
+  background: linear-gradient(135deg, #1a2740, #1d1830); border: 1px solid #2c3a57;
+  border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; font-size: 14.5px;
+}
+.basics-focus b { color: #cdb4fe; }
+.focuschips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.focuschip {
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.focuschip:hover { border-color: var(--accent); color: #fff; }
+
+.basics-controls { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+.lang-toggle { display: inline-flex; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.langbtn { background: transparent; color: var(--muted); border: none; padding: 8px 14px; cursor: pointer; font-weight: 700; font-size: 13px; }
+.langbtn:hover { color: var(--text); }
+.langbtn.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+.bfilter { color: var(--muted); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+.bfilter select { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+.basics-progress { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--muted); }
+
+.basics-list { display: flex; flex-direction: column; gap: 10px; }
+.bcard { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.bcard.focus { border-color: #6b4fb0; box-shadow: 0 0 0 1px rgba(139,92,246,.25); }
+.bcard-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.bcard-head:hover { background: var(--panel-2); }
+.bchk {
+  width: 24px; height: 24px; flex: none; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--panel-2); color: #fff; cursor: pointer; font-weight: 800; font-size: 13px; line-height: 1;
+}
+.bchk.done { background: var(--green); border-color: var(--green); }
+.bnum { width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--muted); }
+.btitle { font-weight: 700; font-size: 15px; }
+.bstart { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #56d364; background: var(--green-soft); border: 1px solid #1f4a2c; padding: 2px 7px; border-radius: 999px; }
+.bfocusbadge { font-size: 11px; font-weight: 700; color: #cdb4fe; }
+.btags { margin-left: auto; display: flex; gap: 5px; flex-wrap: wrap; }
+.btag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); }
+.btag.hot { color: #cdb4fe; border-color: #3a2d5a; background: #211a33; }
+.bcaret { flex: none; color: var(--muted); transition: transform .2s; }
+.bcard.open .bcaret { transform: rotate(90deg); }
+.bcard-body { display: none; padding: 0 16px 16px; }
+.bcard.open .bcard-body { display: block; }
+.bwhy { font-size: 13.5px; margin: 6px 0; }
+.bwhy b { color: var(--accent); }
+.bexplain { font-size: 13.5px; color: #c5cfda; margin: 6px 0 10px; }
+.bcode { background: #0d1117; border: 1px solid var(--border-soft); border-radius: 8px; padding: 12px;
+  overflow: auto; font-family: var(--mono); font-size: 12.5px; margin: 0; white-space: pre; }
+@media (max-width: 640px) { .btags { width: 100%; margin-left: 34px; } }
+
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: #2a3547; border-radius: 999px; }
 ::-webkit-scrollbar-track { background: transparent; }

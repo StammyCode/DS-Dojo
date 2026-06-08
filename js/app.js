@@ -267,6 +267,7 @@
         <div class="metric"><div class="lbl">Total XP</div><div class="big">${s.xp}</div></div>
         <div class="metric"><div class="lbl">Streak</div><div class="big">🔥 ${s.streak.count}</div><div class="muted">${s.streak.lastDay ? "last: " + s.streak.lastDay : "start today!"}</div></div>
         <div class="metric"><div class="lbl">Problems Aced</div><div class="big">${totalSolved}</div></div>
+        ${window.Basics ? `<div class="metric"><div class="lbl">Foundations</div><div class="big">${window.Basics.stats().done}/${window.Basics.stats().total}</div></div>` : ""}
       </div>
 
       <div class="reco">
@@ -302,6 +303,7 @@
     if (name === "progress") renderProgress();
     if (name === "theory" && !currentQ) renderTheory();
     if (name === "settings") loadSettings();
+    if (name === "basics" && window.Basics) window.Basics.show();
     if (name === "trees" && window.Trees) window.Trees.show();
     if (name === "freezone" && window.FreeZone) window.FreeZone.show();
   }
