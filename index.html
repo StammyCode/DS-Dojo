@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS Dojo — Data Structures Finals Trainer</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <!-- CodeMirror (editor). Falls back to a plain textarea if offline. -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">⛩️</span>
+      <div>
+        <div class="brand-name">DS&nbsp;Dojo</div>
+        <div class="brand-sub">Data Structures Finals Trainer</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="practice">Practice</button>
+      <button class="tab" data-view="trees">🌳 Trees</button>
+      <button class="tab" data-view="freezone">🛠️ Free Zone</button>
+      <button class="tab" data-view="theory">Theory</button>
+      <button class="tab" data-view="progress">Progress</button>
+      <button class="tab" data-view="settings">Settings</button>
+    </nav>
+    <div class="stats">
+      <div class="stat chip" id="levelChip" title="Your level & XP"><span class="stat-ico">⭐</span><span id="levelText">Lv 1</span></div>
+      <div class="stat chip" id="streakChip" title="Daily streak"><span class="stat-ico">🔥</span><span id="streakText">0</span></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===================== PRACTICE ===================== -->
+    <section class="view active" id="view-practice">
+      <div class="practice-controls">
+        <label class="field">
+          <span>Topic</span>
+          <select id="topicSelect">
+            <option value="">🎲 Any topic</option>
+            <option value="Heap">Heap</option>
+            <option value="AVL">AVL Tree</option>
+            <option value="B-Tree">B-Tree</option>
+            <option value="Red-Black Tree">Red-Black Tree</option>
+            <option value="Disjoint Set">Disjoint Set</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Difficulty</span>
+          <select id="diffSelect">
+            <option value="easy">🟢 Easy</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="hard">🔴 Hard</option>
+          </select>
+        </label>
+        <button class="btn primary" id="newProblemBtn">🎲 New Problem</button>
+        <button class="btn" id="recommendBtn" title="Generate a problem in your weakest topic">🎯 Recommended</button>
+        <span class="grow"></span>
+        <span class="seedtag" id="seedTag"></span>
+      </div>
+
+      <div class="practice-grid">
+        <!-- problem -->
+        <article class="panel problem" id="problemPanel">
+          <div class="empty-hint">Pick a topic and hit <b>New Problem</b> to begin.</div>
+        </article>
+
+        <!-- workspace -->
+        <article class="panel workspace">
+          <div class="ws-toolbar">
+            <label class="field compact">
+              <span>Language</span>
+              <select id="langSelect">
+                <option value="javascript">JavaScript (offline)</option>
+                <option value="python">Python (offline)</option>
+                <option value="c">C (free)</option>
+                <option value="cpp">C++ (free)</option>
+              </select>
+            </label>
+            <button class="btn ghost" id="resetCodeBtn" title="Reload the starter template">↺ Starter</button>
+            <span class="grow"></span>
+            <button class="btn" id="runBtn">▶ Run Samples</button>
+            <button class="btn primary" id="submitBtn">⬆ Submit</button>
+          </div>
+
+          <textarea id="editor"></textarea>
+
+          <div class="ws-actions">
+            <button class="btn ghost small" id="hintBtn">💡 Hint</button>
+            <button class="btn ghost small" id="solutionBtn">📖 Reveal Solution</button>
+            <span class="grow"></span>
+            <span class="run-status" id="runStatus"></span>
+          </div>
+
+          <div class="results" id="results"></div>
+          <div class="hintbox" id="hintBox" hidden></div>
+          <div class="solutionbox" id="solutionBox" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== TREES (minigames) ===================== -->
+    <section class="view" id="view-trees">
+      <div class="trees-head">
+        <h2>🌳 Tree Playground</h2>
+        <p class="muted">Insert, delete and watch the structure rebalance step by step. Every operation is explained in the log so you can <i>see</i> the rotations, splits and recolorings — not just read about them.</p>
+      </div>
+      <div class="trees-subtabs" id="treesSubtabs">
+        <button class="subtab active" data-struct="heap">Heap</button>
+        <button class="subtab" data-struct="avl">AVL Tree</button>
+        <button class="subtab" data-struct="rb">Red-Black</button>
+        <button class="subtab" data-struct="btree">B-Tree</button>
+        <button class="subtab" data-struct="dsu">Disjoint Set</button>
+      </div>
+      <div class="trees-controls" id="treesControls"></div>
+      <div class="trees-stage">
+        <div class="tree-canvas-wrap"><svg id="treeSvg" class="tree-svg"></svg></div>
+        <aside class="tree-log" id="treeLog"></aside>
+      </div>
+    </section>
+
+    <!-- ===================== FREE ZONE (guided builder) ===================== -->
+    <section class="view" id="view-freezone">
+      <div class="fz-head">
+        <h2>🛠️ Free Zone — guided builder</h2>
+        <p class="muted">Pick a structure and build it one step at a time. Read the step, write it in your scratchpad (run it whenever you like), then move to the next step. Reveal the reference snippet only if you get stuck.</p>
+      </div>
+      <div class="fz-structs" id="fzStructs"></div>
+      <div class="fz-grid">
+        <article class="panel fz-step" id="fzStepPanel"></article>
+        <article class="panel fz-work">
+          <div class="ws-toolbar">
+            <label class="field compact"><span>Language</span>
+              <select id="fzLang">
+                <option value="c">C</option>
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+              </select>
+            </label>
+            <span class="grow"></span>
+            <button class="btn" id="fzRun">▶ Run scratchpad</button>
+          </div>
+          <textarea id="fzEditor"></textarea>
+          <label class="field block"><span>Custom input (stdin)</span>
+            <textarea id="fzStdin" class="fz-stdin" placeholder="optional input for your program"></textarea>
+          </label>
+          <div class="fz-output" id="fzOutput"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== THEORY ===================== -->
+    <section class="view" id="view-theory">
+      <div class="theory-wrap">
+        <div class="theory-head">
+          <h2>Theory Drill</h2>
+          <div class="theory-controls">
+            <select id="theoryTopic">
+              <option value="">All topics</option>
+              <option value="Heap">Heap</option>
+              <option value="AVL">AVL Tree</option>
+              <option value="B-Tree">B-Tree</option>
+              <option value="Red-Black Tree">Red-Black Tree</option>
+              <option value="Disjoint Set">Disjoint Set</option>
+            </select>
+            <span class="theory-score" id="theoryScore"></span>
+          </div>
+        </div>
+        <div class="qcard" id="theoryCard"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PROGRESS ===================== -->
+    <section class="view" id="view-progress">
+      <div id="progressWrap"></div>
+    </section>
+
+    <!-- ===================== SETTINGS ===================== -->
+    <section class="view" id="view-settings">
+      <div class="settings-wrap">
+        <h2>Settings</h2>
+
+        <div class="card">
+          <h3>C / C++ judging — free, no setup ✅</h3>
+          <p class="muted">JavaScript &amp; Python run instantly in your browser. <b>C and C++ work for free too</b> — they compile and run on <a href="https://wandbox.org" target="_blank" rel="noopener">Wandbox</a> (real GCC): <b>no API key, no credit card, no signup</b>. Just pick C or C++ in Practice and submit. (Needs internet; C/C++ is slower because each test compiles on the free server, so prototype logic in JS/Python first, then verify in C.)</p>
+          <label class="field block"><span>C / C++ engine</span>
+            <select id="cengineSelect">
+              <option value="wandbox">Wandbox — free, no key (recommended)</option>
+              <option value="judge0">Judge0 — needs a RapidAPI key</option>
+            </select>
+          </label>
+          <p class="muted" style="margin-top:14px">Optional: only if you chose Judge0 and have a <a href="https://rapidapi.com/judge0-official/api/judge0-ce" target="_blank" rel="noopener">RapidAPI Judge0</a> key. Stored only in this browser.</p>
+          <label class="field block"><span>RapidAPI Judge0 key</span>
+            <input type="password" id="judge0Key" placeholder="(leave blank — not needed for Piston)" />
+          </label>
+          <label class="field block"><span>Judge0 host</span>
+            <input type="text" id="judge0Host" placeholder="judge0-ce.p.rapidapi.com" />
+          </label>
+          <button class="btn primary" id="saveJudge0">Save</button>
+          <span class="save-msg" id="judge0Saved"></span>
+        </div>
+
+        <div class="card">
+          <h3>Defaults</h3>
+          <label class="field block"><span>Default language</span>
+            <select id="defaultLang">
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+              <option value="c">C</option>
+              <option value="cpp">C++</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="card danger-card">
+          <h3>Reset</h3>
+          <p class="muted">Wipe all XP, mastery, streaks and solved history on this device.</p>
+          <button class="btn danger" id="resetProgress">Reset all progress</button>
+        </div>
+
+        <div class="card soon">
+          <h3>✅ What's in this build</h3>
+          <p class="muted">Coding judge with a random story-problem generator (Easy / Medium / Hard), a scoring + correction guide, the <b>🌳 Tree Playground</b> (animated heap / AVL / red-black / B-tree / disjoint-set with a step log), the <b>🛠️ Free Zone</b> guided builder, theory drills, and a progress/mastery system.</p>
+          <p class="muted">Ideas for later: red-black &amp; B-tree <i>delete</i> animations, a timed "exam mode", and a "predict the next rotation" challenge. Tell me what you want next.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CodeMirror core + language modes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+
+  <!-- app modules (classic scripts; order matters) -->
+  <script src="js/util.js"></script>
+  <script src="js/problems.starters.js"></script>
+  <script src="js/problems.js"></script>
+  <script src="js/theory.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/judge.js"></script>
+  <script src="js/trees.js"></script>
+  <script src="js/freezone.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

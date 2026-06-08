@@ -1,0 +1,19 @@
+# Claude Code / editor tooling (local-only)
+.claude/
+
+# OS junk
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Logs / temp
+*.log
+*.tmp
+
+# (No build step, no dependencies — everything else is the app itself.)
