@@ -303,6 +303,7 @@
     if (name === "progress") renderProgress();
     if (name === "theory" && !currentQ) renderTheory();
     if (name === "settings") loadSettings();
+    if (name === "cram" && window.Cram) window.Cram.show();
     if (name === "basics" && window.Basics) window.Basics.show();
     if (name === "trees" && window.Trees) window.Trees.show();
     if (name === "freezone" && window.FreeZone) window.FreeZone.show();

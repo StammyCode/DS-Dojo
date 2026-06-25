@@ -211,10 +211,11 @@
   /* ===================== RED-BLACK (insert) ===================== */
   const RB = {
     ensureNil() { if (!S.rb.nil) { S.rb.nil = { color: "B", key: null }; S.rb.nil.l = S.rb.nil.r = S.rb.nil.p = S.rb.nil; S.rb.root = S.rb.nil; } },
-    controls() { return ctrlRow([numInput("rbVal", "key"), btn("rbIns", "➕ Insert"), btn("rbRand", "🎲 Random"), btn("rbClear", "🗑 Clear", "ghost")]); },
+    controls() { return ctrlRow([numInput("rbVal", "key"), btn("rbIns", "➕ Insert"), btn("rbDel", "➖ Delete"), btn("rbRand", "🎲 Random"), btn("rbClear", "🗑 Clear", "ghost")]); },
     wire() {
       RB.ensureNil();
       $("rbIns").onclick = () => { const v = readNum("rbVal"); if (v != null) RB.insert(v); };
+      $("rbDel").onclick = () => { const v = readNum("rbVal"); if (v != null) RB.delete(v); };
       $("rbRand").onclick = () => { S.rb.nil = null; RB.ensureNil(); const used = new Set(); for (let i = 0; i < 7; i++) { let v; do { v = rand(1, 99); } while (used.has(v)); used.add(v); RB._silentInsert(v); } RB.render(new Set()); pushLog("Random RB tree", ["Inserted 7 random keys with recolor/rotate fix-ups."]); };
       $("rbClear").onclick = () => { S.rb.nil = null; RB.ensureNil(); RB.render(new Set()); pushLog("Cleared", []); };
     },
@@ -238,6 +239,52 @@
       S.rb.root.color = "B";
     },
     _silentInsert(k) { const z = RB.bst(k); if (!z) return; RB.fix(z, [], new Set()); },
+    _transplant(u, v) { const nil = S.rb.nil; if (u.p === nil) S.rb.root = v; else if (u === u.p.l) u.p.l = v; else u.p.r = v; v.p = u.p; },
+    _min(x) { const nil = S.rb.nil; while (x.l !== nil) x = x.l; return x; },
+    delete(k) {
+      const nil = S.rb.nil;
+      let z = S.rb.root;
+      while (z !== nil && z.key !== k) z = k < z.key ? z.l : z.r;
+      if (z === nil) { RB.render(new Set()); pushLog("Delete " + k, [k + " is not in the tree."]); return; }
+      const log = ["Deleting " + k + "."]; const hl = new Set();
+      let y = z, yColor = y.color, x;
+      if (z.l === nil) { x = z.r; RB._transplant(z, z.r); }
+      else if (z.r === nil) { x = z.l; RB._transplant(z, z.l); }
+      else {
+        y = RB._min(z.r); yColor = y.color; x = y.r;
+        log.push("Two children → splice in successor " + y.key + ".");
+        if (y.p === z) { x.p = y; }
+        else { RB._transplant(y, y.r); y.r = z.r; y.r.p = y; }
+        RB._transplant(z, y); y.l = z.l; y.l.p = y; y.color = z.color;
+      }
+      if (yColor === "B") { log.push("A BLACK node was removed → fix the 'double black'."); RB._delFix(x, log, hl); }
+      else log.push("Removed a red node — no rule broken.");
+      S.rb.root.color = "B";
+      RB.render(hl); pushLog("Delete " + k, log);
+    },
+    _delFix(x, log, hl) {
+      const nil = S.rb.nil;
+      while (x !== S.rb.root && x.color === "B") {
+        if (x === x.p.l) {
+          let w = x.p.r;
+          if (w.color === "R") { log.push("Sibling " + w.key + " is red → recolor & left-rotate parent " + x.p.key + "."); w.color = "B"; x.p.color = "R"; RB.rotL(x.p); w = x.p.r; }
+          if (w.l.color === "B" && w.r.color === "B") { log.push("Sibling " + w.key + " black with black children → paint it red, push the problem up."); w.color = "R"; if (x.p.key != null) hl.add(x.p.key); x = x.p; }
+          else {
+            if (w.r.color === "B") { log.push("Far nephew black → recolor & right-rotate sibling " + w.key + "."); w.l.color = "B"; w.color = "R"; RB.rotR(w); w = x.p.r; }
+            log.push("Recolor & left-rotate parent " + x.p.key + " — double black cleared."); w.color = x.p.color; x.p.color = "B"; w.r.color = "B"; if (w.key != null) hl.add(w.key); RB.rotL(x.p); x = S.rb.root;
+          }
+        } else {
+          let w = x.p.l;
+          if (w.color === "R") { log.push("Sibling " + w.key + " is red → recolor & right-rotate parent " + x.p.key + "."); w.color = "B"; x.p.color = "R"; RB.rotR(x.p); w = x.p.l; }
+          if (w.r.color === "B" && w.l.color === "B") { log.push("Sibling " + w.key + " black with black children → paint it red, push the problem up."); w.color = "R"; if (x.p.key != null) hl.add(x.p.key); x = x.p; }
+          else {
+            if (w.l.color === "B") { log.push("Far nephew black → recolor & left-rotate sibling " + w.key + "."); w.r.color = "B"; w.color = "R"; RB.rotL(w); w = x.p.l; }
+            log.push("Recolor & right-rotate parent " + x.p.key + " — double black cleared."); w.color = x.p.color; x.p.color = "B"; w.l.color = "B"; if (w.key != null) hl.add(w.key); RB.rotR(x.p); x = S.rb.root;
+          }
+        }
+      }
+      x.color = "B";
+    },
     insert(k) {
       const z = RB.bst(k);
       if (!z) { RB.render(new Set()); pushLog("Insert " + k, [k + " already present — ignored."]); return; }
@@ -306,38 +353,7 @@
       if (dup) { BT.render([]); pushLog("Insert " + k, [k + " already present — ignored."]); return; }
       const log = []; BT._ins(k, log); BT.render([k]); pushLog("Insert " + k, log.length ? log : ["Placed " + k + "."]);
     },
-    render(hlKeys) {
-      const hl = new Set(hlKeys || []);
-      resetStage(); btreeMode = true;
-      const all = []; let slot = 0;
-      (function layout(n, depth) {
-        n._d = depth;
-        if (!n.children || n.children.length === 0) { n._cx = slot * (KEYW * 1.4) + 30; slot += Math.max(1, n.keys.length); }
-        else { n.children.forEach((c) => layout(c, depth + 1)); n._cx = (n.children[0]._cx + n.children[n.children.length - 1]._cx) / 2; }
-        all.push(n);
-      })(S.btree.root, 0);
-      const pts = [];
-      // edges first
-      all.forEach((n) => {
-        const w = Math.max(1, n.keys.length) * KEYW + 12; const x = n._cx, y = n._d * BGY;
-        (n.children || []).forEach((c) => { const cw = Math.max(1, c.keys.length) * KEYW + 12; const ln = mk("line"); ln.setAttribute("class", "tedge"); ln.setAttribute("x1", x); ln.setAttribute("y1", y + BOXH / 2); ln.setAttribute("x2", c._cx); ln.setAttribute("y2", c._d * BGY - BOXH / 2); edgesG.appendChild(ln); });
-        pts.push({ x0: x - w / 2, x1: x + w / 2, x: x, y: y });
-      });
-      // boxes
-      all.forEach((n) => {
-        const w = Math.max(1, n.keys.length) * KEYW + 12; const x = n._cx, y = n._d * BGY;
-        const g = mk("g"); g.setAttribute("transform", "translate(" + (x - w / 2) + "," + (y - BOXH / 2) + ")");
-        const rect = mk("rect"); rect.setAttribute("class", "bt-box"); rect.setAttribute("width", w); rect.setAttribute("height", BOXH); rect.setAttribute("rx", 6); g.appendChild(rect);
-        const ks = n.keys.length ? n.keys : [""];
-        ks.forEach((kk, i) => {
-          const tx = 6 + i * KEYW + KEYW / 2 - 6 + 6;
-          const t = mk("text"); t.setAttribute("class", "bt-key" + (hl.has(kk) ? " hl" : "")); t.setAttribute("x", 6 + i * KEYW + KEYW / 2); t.setAttribute("y", BOXH / 2); t.setAttribute("text-anchor", "middle"); t.setAttribute("dy", "0.34em"); t.textContent = kk; g.appendChild(t);
-          if (i > 0) { const dv = mk("line"); dv.setAttribute("class", "bt-div"); dv.setAttribute("x1", 6 + i * KEYW); dv.setAttribute("y1", 0); dv.setAttribute("x2", 6 + i * KEYW); dv.setAttribute("y2", BOXH); g.appendChild(dv); }
-        });
-        nodesG.appendChild(g);
-      });
-      fitView(pts, 40);
-    },
+    render(hlKeys) { renderBoxes(S.btree.root, hlKeys); },
   };
 
   /* ===================== DISJOINT SET ===================== */
@@ -408,6 +424,126 @@
     },
   };
 
+  /* ---------- generic multi-key box renderer (B-tree / 2-3 tree) ---------- */
+  function renderBoxes(root, hlKeys) {
+    const hl = new Set(hlKeys || []);
+    resetStage(); btreeMode = true;
+    const all = []; let slot = 0;
+    (function layout(n, depth) {
+      n._d = depth;
+      if (!n.children || n.children.length === 0) { n._cx = slot * (KEYW * 1.4) + 30; slot += Math.max(1, n.keys.length); }
+      else { n.children.forEach((c) => layout(c, depth + 1)); n._cx = (n.children[0]._cx + n.children[n.children.length - 1]._cx) / 2; }
+      all.push(n);
+    })(root, 0);
+    const pts = [];
+    all.forEach((n) => {
+      const w = Math.max(1, n.keys.length) * KEYW + 12; const x = n._cx, y = n._d * BGY;
+      (n.children || []).forEach((c) => { const ln = mk("line"); ln.setAttribute("class", "tedge"); ln.setAttribute("x1", x); ln.setAttribute("y1", y + BOXH / 2); ln.setAttribute("x2", c._cx); ln.setAttribute("y2", c._d * BGY - BOXH / 2); edgesG.appendChild(ln); });
+      pts.push({ x0: x - w / 2, x1: x + w / 2, x: x, y: y });
+    });
+    all.forEach((n) => {
+      const w = Math.max(1, n.keys.length) * KEYW + 12; const x = n._cx, y = n._d * BGY;
+      const g = mk("g"); g.setAttribute("transform", "translate(" + (x - w / 2) + "," + (y - BOXH / 2) + ")");
+      const rect = mk("rect"); rect.setAttribute("class", "bt-box"); rect.setAttribute("width", w); rect.setAttribute("height", BOXH); rect.setAttribute("rx", 6); g.appendChild(rect);
+      const ks = n.keys.length ? n.keys : [""];
+      ks.forEach((kk, i) => {
+        const t = mk("text"); t.setAttribute("class", "bt-key" + (hl.has(kk) ? " hl" : "")); t.setAttribute("x", 6 + i * KEYW + KEYW / 2); t.setAttribute("y", BOXH / 2); t.setAttribute("text-anchor", "middle"); t.setAttribute("dy", "0.34em"); t.textContent = kk; g.appendChild(t);
+        if (i > 0) { const dv = mk("line"); dv.setAttribute("class", "bt-div"); dv.setAttribute("x1", 6 + i * KEYW); dv.setAttribute("y1", 0); dv.setAttribute("x2", 6 + i * KEYW); dv.setAttribute("y2", BOXH); g.appendChild(dv); }
+      });
+      nodesG.appendChild(g);
+    });
+    fitView(pts, 40);
+  }
+
+  /* ===================== 2-3 TREE (insert + delete) ===================== */
+  const T23 = {
+    ensure() { if (!S.t23) S.t23 = { root: { keys: [], children: [], leaf: true } }; },
+    controls() {
+      return ctrlRow([numInput("t23Val", "key"), btn("t23Ins", "➕ Insert"), btn("t23Del", "➖ Delete"), btn("t23Rand", "🎲 Random"), btn("t23Clear", "🗑 Clear", "ghost")])
+        + '<div class="ctrl-note">A 2-3 tree = each node holds 1–2 keys and has 2–3 children; all leaves stay at the same depth. Exam style: 2 inserts, then 1 delete — do them one at a time and copy each tree.</div>';
+    },
+    wire() {
+      T23.ensure();
+      $("t23Ins").onclick = () => { const v = readNum("t23Val"); if (v != null) T23.insert(v); };
+      $("t23Del").onclick = () => { const v = readNum("t23Val"); if (v != null) T23.delete(v); };
+      $("t23Rand").onclick = () => { S.t23 = { root: { keys: [], children: [], leaf: true } }; const used = new Set(); for (let i = 0; i < 7; i++) { let v; do { v = rand(1, 60); } while (used.has(v)); used.add(v); T23._ins(v, []); } T23.render([]); pushLog("Random 2-3 tree", ["Inserted 7 random keys."]); };
+      $("t23Clear").onclick = () => { S.t23 = { root: { keys: [], children: [], leaf: true } }; T23.render([]); pushLog("Cleared", []); };
+    },
+    // insert: bottom-up, split a node when it reaches 3 keys (median rises)
+    _insertRec(node, k, log) {
+      if (node.leaf) {
+        let i = node.keys.length - 1; while (i >= 0 && k < node.keys[i]) i--;
+        node.keys.splice(i + 1, 0, k);
+        if (log) log.push("Put " + k + " into leaf [" + node.keys.join(",") + "].");
+      } else {
+        let i = node.keys.length - 1; while (i >= 0 && k < node.keys[i]) i--; i++;
+        const promo = T23._insertRec(node.children[i], k, log);
+        if (promo) { node.keys.splice(i, 0, promo.key); node.children.splice(i + 1, 0, promo.right); }
+      }
+      if (node.keys.length === 3) {
+        const med = node.keys[1];
+        const right = { keys: [node.keys[2]], children: node.leaf ? [] : node.children.slice(2), leaf: node.leaf };
+        node.keys = [node.keys[0]]; if (!node.leaf) node.children = node.children.slice(0, 2);
+        if (log) log.push("Node holds 3 keys → split; middle key " + med + " moves up.");
+        return { key: med, right: right };
+      }
+      return null;
+    },
+    _ins(k, log) {
+      const promo = T23._insertRec(S.t23.root, k, log);
+      if (promo) { S.t23.root = { keys: [promo.key], children: [S.t23.root, promo.right], leaf: false }; if (log) log.push("Root split → the tree grew one level taller."); }
+    },
+    insert(k) {
+      let dup = false; (function f(n) { if (!n) return; if (n.keys.indexOf(k) >= 0) dup = true; (n.children || []).forEach(f); })(S.t23.root);
+      if (dup) { T23.render([]); pushLog("Insert " + k, [k + " already present — ignored."]); return; }
+      const log = []; T23._ins(k, log); T23.render([k]); pushLog("Insert " + k, log);
+    },
+    _minKey(n) { while (!n.leaf) n = n.children[0]; return n.keys[0]; },
+    _delRec(node, k, log) {
+      let idx = 0; while (idx < node.keys.length && node.keys[idx] < k) idx++;
+      if (idx < node.keys.length && node.keys[idx] === k) {
+        if (node.leaf) { node.keys.splice(idx, 1); if (log) log.push("Removed " + k + " from its leaf."); }
+        else { const succ = T23._minKey(node.children[idx + 1]); if (log) log.push(k + " is internal → swap with successor " + succ + " (a leaf key)."); node.keys[idx] = succ; T23._delRec(node.children[idx + 1], succ, log); T23._fix(node, idx + 1, log); }
+      } else {
+        if (node.leaf) return; // not found
+        T23._delRec(node.children[idx], k, log);
+        T23._fix(node, idx, log);
+      }
+    },
+    // repair child ci if it underflowed to 0 keys (a "hole")
+    _fix(node, ci, log) {
+      const child = node.children[ci];
+      if (child.keys.length > 0) return;
+      const L = ci > 0 ? node.children[ci - 1] : null;
+      const Rr = ci < node.children.length - 1 ? node.children[ci + 1] : null;
+      if (L && L.keys.length === 2) {                 // borrow from left sibling
+        child.keys.unshift(node.keys[ci - 1]); node.keys[ci - 1] = L.keys.pop();
+        if (!child.leaf) child.children.unshift(L.children.pop());
+        if (log) log.push("Empty node borrows a key from its left sibling (through the parent).");
+      } else if (Rr && Rr.keys.length === 2) {        // borrow from right sibling
+        child.keys.push(node.keys[ci]); node.keys[ci] = Rr.keys.shift();
+        if (!child.leaf) child.children.push(Rr.children.shift());
+        if (log) log.push("Empty node borrows a key from its right sibling (through the parent).");
+      } else if (L) {                                  // merge into left sibling
+        L.keys.push(node.keys[ci - 1]); if (!child.leaf) L.children = L.children.concat(child.children);
+        node.keys.splice(ci - 1, 1); node.children.splice(ci, 1);
+        if (log) log.push("Both siblings minimal → merge with the left sibling (parent loses a key).");
+      } else if (Rr) {                                 // merge into right sibling
+        Rr.keys.unshift(node.keys[ci]); if (!child.leaf) Rr.children = child.children.concat(Rr.children);
+        node.keys.splice(ci, 1); node.children.splice(ci, 1);
+        if (log) log.push("Both siblings minimal → merge with the right sibling (parent loses a key).");
+      }
+    },
+    delete(k) {
+      let exists = false; (function f(n) { if (!n) return; if (n.keys.indexOf(k) >= 0) exists = true; (n.children || []).forEach(f); })(S.t23.root);
+      if (!exists) { T23.render([]); pushLog("Delete " + k, [k + " is not in the tree."]); return; }
+      const log = []; T23._delRec(S.t23.root, k, log);
+      if (S.t23.root.keys.length === 0 && !S.t23.root.leaf) { S.t23.root = S.t23.root.children[0]; log.push("Root emptied → height shrinks by one."); }
+      T23.render([]); pushLog("Delete " + k, log.length ? log : ["Removed " + k + "."]);
+    },
+    render(hlKeys) { renderBoxes(S.t23.root, hlKeys); },
+  };
+
   /* ---------- generic binary renderer (AVL) ---------- */
   function renderBinary(root, prefix, hl, subFn) {
     hl = hl || new Set();
@@ -426,14 +562,15 @@
   function readNum(id) { const v = $(id).value.trim(); if (v === "") return null; const n = parseInt(v, 10); return isNaN(n) ? null : n; }
   function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 
-  const MODS = { heap: Heap, avl: AVL, rb: RB, btree: BT, dsu: DSU };
+  const MODS = { heap: Heap, avl: AVL, rb: RB, t23: T23, btree: BT, dsu: DSU };
 
   function setStruct(s) {
+    if (!MODS[s]) return;
     cur = s;
     document.querySelectorAll("#treesSubtabs .subtab").forEach((t) => t.classList.toggle("active", t.dataset.struct === s));
     logGroups = []; renderLog();
     $("treesControls").innerHTML = MODS[s].controls();
-    resetStage(); btreeMode = (s === "btree");
+    resetStage(); btreeMode = (s === "btree" || s === "t23");
     MODS[s].wire();
     MODS[s].render(new Set());
   }
@@ -443,6 +580,7 @@
     [40, 20, 60, 10, 30, 50, 70, 5].forEach((v) => (S.avl.root = AVL._ins(S.avl.root, v)));
     RB.ensureNil(); [10, 20, 30, 15, 25, 5].forEach((v) => RB._silentInsert(v));
     S.btree.order = 3; S.btree.root = { keys: [], children: [], leaf: true }; [10, 20, 5, 6, 12, 30, 7, 17].forEach((v) => BT._ins(v));
+    T23.ensure(); [10, 20, 5, 6, 12, 30, 7, 17].forEach((v) => T23._ins(v));
     DSU.reset(8); DSU.union; S.dsu.parent[2] = 1; S.dsu.parent[3] = 1; S.dsu.rank[1] = 1; S.dsu.parent[5] = 4;
   }
 
@@ -454,7 +592,7 @@
     setStruct("heap");
   }
 
-  function show() { init(); }
+  function show(struct) { init(); if (struct && MODS[struct]) setStruct(struct); }
 
-  window.Trees = { show };
+  window.Trees = { show, _t: { RB: RB, T23: T23, BT: BT, AVL: AVL, S: S } };
 })();

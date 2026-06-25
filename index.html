@@ -21,6 +21,7 @@
     </div>
     <nav class="tabs" id="tabs">
       <button class="tab active" data-view="practice">Practice</button>
+      <button class="tab" data-view="cram">🎯 Cram</button>
       <button class="tab" data-view="basics">📚 Basics</button>
       <button class="tab" data-view="trees">🌳 Trees</button>
       <button class="tab" data-view="freezone">🛠️ Free Zone</button>
@@ -103,6 +104,15 @@
       </div>
     </section>
 
+    <!-- ===================== CRAM (exam sheet) ===================== -->
+    <section class="view" id="view-cram">
+      <div class="cram-headwrap">
+        <h2>🎯 Final Exam Cram Sheet</h2>
+        <p class="muted">Mapped to your kisi-kisi. <b>Essays (~60%):</b> Red-Black Tree (2 insert, 1 delete), 2-3 Tree (2 insert, 1 delete), Heap analysis, Disjoint Set. <b>Case / code (~40%):</b> AVL — insert, delete, implementation. Expand a topic for the rules, then hit <b>Simulate</b> to step through the exact exam pattern.</p>
+      </div>
+      <div id="cramWrap"></div>
+    </section>
+
     <!-- ===================== BASICS (foundations) ===================== -->
     <section class="view" id="view-basics">
       <div class="basics-head">
@@ -122,6 +132,7 @@
         <button class="subtab active" data-struct="heap">Heap</button>
         <button class="subtab" data-struct="avl">AVL Tree</button>
         <button class="subtab" data-struct="rb">Red-Black</button>
+        <button class="subtab" data-struct="t23">2-3 Tree</button>
         <button class="subtab" data-struct="btree">B-Tree</button>
         <button class="subtab" data-struct="dsu">Disjoint Set</button>
       </div>
@@ -255,6 +266,7 @@
   <script src="js/theory.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/judge.js"></script>
+  <script src="js/cram.js"></script>
   <script src="js/basics.js"></script>
   <script src="js/trees.js"></script>
   <script src="js/freezone.js"></script>
